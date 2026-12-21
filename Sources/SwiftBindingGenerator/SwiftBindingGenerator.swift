@@ -191,9 +191,13 @@ struct SwiftBindingGenerator: AsyncParsableCommand {
         let functions = nodes.filter {
             $0.kind == "FunctionDecl"
         }.filter {
-            if let returnType = $0.returnType, let match = returnType.wholeMatch(of: regexTypedefPointer),
-                typedefSet.contains(match.1) {
-                return true
+            if let returnType = $0.returnType {
+                if let match = returnType.wholeMatch(of: regexTypedefPointer), typedefSet.contains(match.1) {
+                    return true
+                } else if returnType == "const char *" {
+                    // Wrapping in String
+                    return true
+                }
             }
 
             guard let nodes = $0.inner else {
@@ -308,10 +312,14 @@ struct SwiftBindingGenerator: AsyncParsableCommand {
                 let returnType: String
                 let call: String
                 if let type = $0.returnType {
-                    returnType = " -> \(typeString(type))"
                     if let match = type.wholeMatch(of: regexTypedefPointer), typedefSet.contains(match.1) {
+                        returnType = " -> \(typeString(type))"
                         call = "\(match.1)(_\(name)(\(args)))"
+                    } else if type == "const char *" {
+                        returnType = " -> String"
+                        call = "String(cString: _\(name)(\(args)))"
                     } else {
+                        returnType = " -> \(typeString(type))"
                         call = "_\(name)(\(args))"
                     }
                 } else {

@@ -26,7 +26,32 @@ public protocol SwiftSDLApp {
 @attached(peer, names: named(SDL_AppInit), named(SDL_AppEvent), named(SDL_AppIterate), named(SDL_AppQuit))
 public macro SDLApp() = #externalMacro(module: "SwiftSDLMacros", type: "SDLAppMacro")
 
-public let SDL_WINDOW_RESIZABLE: Uint64 = 0x0000000000000020
+public let SDL_WINDOW_FULLSCREEN: Uint64          = 0x0000000000000001    /**< window is in fullscreen mode */
+public let SDL_WINDOW_OPENGL: Uint64              = 0x0000000000000002    /**< window usable with OpenGL context */
+public let SDL_WINDOW_OCCLUDED: Uint64            = 0x0000000000000004    /**< window is occluded */
+public let SDL_WINDOW_HIDDEN: Uint64              = 0x0000000000000008    /**< window is neither mapped onto the desktop nor shown in the taskbar/dock/window list; SDL_ShowWindow() is required for it to become visible */
+public let SDL_WINDOW_BORDERLESS: Uint64          = 0x0000000000000010    /**< no window decoration */
+public let SDL_WINDOW_RESIZABLE: Uint64           = 0x0000000000000020    /**< window can be resized */
+public let SDL_WINDOW_MINIMIZED: Uint64           = 0x0000000000000040    /**< window is minimized */
+public let SDL_WINDOW_MAXIMIZED: Uint64           = 0x0000000000000080    /**< window is maximized */
+public let SDL_WINDOW_MOUSE_GRABBED: Uint64       = 0x0000000000000100    /**< window has grabbed mouse input */
+public let SDL_WINDOW_INPUT_FOCUS: Uint64         = 0x0000000000000200    /**< window has input focus */
+public let SDL_WINDOW_MOUSE_FOCUS: Uint64         = 0x0000000000000400    /**< window has mouse focus */
+public let SDL_WINDOW_EXTERNAL: Uint64            = 0x0000000000000800    /**< window not created by SDL */
+public let SDL_WINDOW_MODAL: Uint64               = 0x0000000000001000    /**< window is modal */
+public let SDL_WINDOW_HIGH_PIXEL_DENSITY: Uint64  = 0x0000000000002000    /**< window uses high pixel density back buffer if possible */
+public let SDL_WINDOW_MOUSE_CAPTURE: Uint64       = 0x0000000000004000    /**< window has mouse captured (unrelated to MOUSE_GRABBED) */
+public let SDL_WINDOW_MOUSE_RELATIVE_MODE: Uint64 = 0x0000000000008000    /**< window has relative mode enabled */
+public let SDL_WINDOW_ALWAYS_ON_TOP: Uint64       = 0x0000000000010000    /**< window should always be above others */
+public let SDL_WINDOW_UTILITY: Uint64             = 0x0000000000020000    /**< window should be treated as a utility window, not showing in the task bar and window list */
+public let SDL_WINDOW_TOOLTIP: Uint64             = 0x0000000000040000    /**< window should be treated as a tooltip and does not get mouse or keyboard focus, requires a parent window */
+public let SDL_WINDOW_POPUP_MENU: Uint64          = 0x0000000000080000    /**< window should be treated as a popup menu, requires a parent window */
+public let SDL_WINDOW_KEYBOARD_GRABBED: Uint64    = 0x0000000000100000    /**< window has grabbed keyboard input */
+public let SDL_WINDOW_FILL_DOCUMENT: Uint64       = 0x0000000000200000    /**< window is in fill-document mode (Emscripten only), since SDL 3.4.0 */
+public let SDL_WINDOW_VULKAN: Uint64              = 0x0000000010000000    /**< window usable for Vulkan surface */
+public let SDL_WINDOW_METAL: Uint64               = 0x0000000020000000    /**< window usable for Metal view */
+public let SDL_WINDOW_TRANSPARENT: Uint64         = 0x0000000040000000    /**< window with transparent buffer */
+public let SDL_WINDOW_NOT_FOCUSABLE: Uint64       = 0x0000000080000000    /**< window should not be focusable */
 
 public extension SDL_Event {
     var eventType: SDL_EventType {
