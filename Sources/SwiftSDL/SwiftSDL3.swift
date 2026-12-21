@@ -12,17 +12,21 @@
 
 public protocol SwiftSDLApp {
     static var initFlags: SDL_InitFlags { get }
+    var lastTime: UInt64 { get set }
 
     init?()
 
     func handle(event: SDL_Event) -> SDL_AppResult
-    func iterate() -> SDL_AppResult
+    func update(deltaTime: UInt64) -> SDL_AppResult
+    func draw()
 }
 
 /// Conforms the attached class to `SwiftSDLApp` and generates the main callbacks
 @attached(extension, conformances: SwiftSDLApp)
 @attached(peer, names: named(SDL_AppInit), named(SDL_AppEvent), named(SDL_AppIterate), named(SDL_AppQuit))
 public macro SDLApp() = #externalMacro(module: "SwiftSDLMacros", type: "SDLAppMacro")
+
+public let SDL_WINDOW_RESIZABLE: Uint64 = 0x0000000000000020
 
 public extension SDL_Event {
     var eventType: SDL_EventType {

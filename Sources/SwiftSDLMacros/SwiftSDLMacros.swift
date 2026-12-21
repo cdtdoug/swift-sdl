@@ -65,7 +65,6 @@ extension SDLAppMacro: PeerMacro {
         let className = classDecl.name.trimmed
 
         return [
-            // SDL_AppInit
             """
             @_cdecl("SDL_AppInit") public func SDL_AppInit(
                 _ appState: UnsafeMutablePointer<UnsafeMutableRawPointer?>?,
@@ -81,11 +80,12 @@ extension SDLAppMacro: PeerMacro {
 
                 appState.pointee = Unmanaged.passRetained(state).toOpaque()
 
+                state.lastTime = SDL_GetTicks()
+
                 return SDL_APP_CONTINUE
             }
             """,
 
-            // SDL_AppEvent
             """
             @_cdecl("SDL_AppEvent") public func SDL_AppEvent(
                 _ appState: UnsafeMutableRawPointer!,
@@ -97,18 +97,27 @@ extension SDLAppMacro: PeerMacro {
             }
             """,
 
-            // SDL_AppIterate
             """
             @_cdecl("SDL_AppIterate") public func SDL_AppIterate(
                 _ appState: UnsafeMutableRawPointer!,
             ) -> SDL_AppResult {
                 let appState: \(className) = Unmanaged.fromOpaque(appState).takeUnretainedValue()
-            
-                return appState.iterate()
+
+                let currTime = SDL_GetTicks()
+
+                let result = appState.update(deltaTime: currTime - appState.lastTime)
+                guard result == SDL_APP_CONTINUE else {
+                    return result
+                }
+
+                appState.draw()
+
+                appState.lastTime = currTime
+
+                return result
             }
             """,
 
-            // SDL_AppQuit
             """
             @_cdecl("SDL_AppQuit") public func SDL_AppQuit(
                 _ appState: UnsafeMutableRawPointer!,
