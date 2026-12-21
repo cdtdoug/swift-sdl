@@ -71,18 +71,26 @@ extension SDLAppMacro: PeerMacro {
                 _ argc: Int32,
                 _ argv: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>?
             ) -> SDL_AppResult {
-                guard SDL_Init(SDL_INIT_VIDEO),
-                      let appState,
-                      let state = \(className)()
-                else {
+                guard let appState else {
                     return SDL_APP_FAILURE
                 }
 
-                appState.pointee = Unmanaged.passRetained(state).toOpaque()
+                guard SDL_Init(SDL_INIT_VIDEO) else {
+                    return SDL_APP_FAILURE
+                }
 
-                state.lastTime = SDL_GetTicks()
-
-                return SDL_APP_CONTINUE
+                do {
+                    let state = try \(className)()
+                    appState.pointee = Unmanaged.passRetained(state).toOpaque()
+                    state.lastTime = SDL_GetTicks()
+                    return SDL_APP_CONTINUE
+                } catch let SDL_Error.error(message) {
+                    print("SDL Error:", message)
+                    return SDL_APP_FAILURE
+                } catch {
+                    print("Error:", error)
+                    return SDL_APP_FAILURE
+                }
             }
             """,
 
@@ -93,7 +101,15 @@ extension SDLAppMacro: PeerMacro {
             ) -> SDL_AppResult {
                 let appState: \(className) = Unmanaged.fromOpaque(appState).takeUnretainedValue()
 
-                return appState.handle(event: event.pointee)
+                do {
+                    return try appState.handle(event: event.pointee)
+                } catch let SDL_Error.error(message) {
+                    appState.showError(message: "SDL Error: \\(message)")
+                    return SDL_APP_FAILURE
+                } catch {
+                    appState.showError(message: "Error: \\(error)")
+                    return SDL_APP_FAILURE
+                }
             }
             """,
 
@@ -103,18 +119,24 @@ extension SDLAppMacro: PeerMacro {
             ) -> SDL_AppResult {
                 let appState: \(className) = Unmanaged.fromOpaque(appState).takeUnretainedValue()
 
-                let currTime = SDL_GetTicks()
+                do {
+                    let currTime = SDL_GetTicks()
 
-                let result = appState.update(deltaTime: currTime - appState.lastTime)
-                guard result == SDL_APP_CONTINUE else {
+                    let result = try appState.update(deltaTime: currTime - appState.lastTime)
+                    guard result == SDL_APP_CONTINUE else {
+                        return result
+                    }
+
+                    try appState.draw()
+                    appState.lastTime = currTime
                     return result
+                } catch let SDL_Error.error(message) {
+                    appState.showError(message: "SDL Error: \\(message)")
+                    return SDL_APP_FAILURE
+                } catch {
+                    appState.showError(message: "Error: \\(error)")
+                    return SDL_APP_FAILURE
                 }
-
-                appState.draw()
-
-                appState.lastTime = currTime
-
-                return result
             }
             """,
 

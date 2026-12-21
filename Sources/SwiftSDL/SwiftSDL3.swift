@@ -1,31 +1,3 @@
-//===----------------------------------------------------------------------===//
-//
-// This source file is part of the Swift open source project
-//
-// Copyright (c) 2026 Apple Inc. and the Swift project authors
-// Licensed under Apache License v2.0 with Runtime Library Exception
-//
-// See http://swift.org/LICENSE.txt for license information
-// See http://swift.org/CONTRIBUTORS.txt for the list of Swift project authors
-//
-//===----------------------------------------------------------------------===//
-
-public protocol SwiftSDLApp {
-    static var initFlags: SDL_InitFlags { get }
-    var lastTime: UInt64 { get set }
-
-    init?()
-
-    func handle(event: SDL_Event) -> SDL_AppResult
-    func update(deltaTime: UInt64) -> SDL_AppResult
-    func draw()
-}
-
-/// Conforms the attached class to `SwiftSDLApp` and generates the main callbacks
-@attached(extension, conformances: SwiftSDLApp)
-@attached(peer, names: named(SDL_AppInit), named(SDL_AppEvent), named(SDL_AppIterate), named(SDL_AppQuit))
-public macro SDLApp() = #externalMacro(module: "SwiftSDLMacros", type: "SDLAppMacro")
-
 public let SDL_WINDOW_FULLSCREEN: Uint64          = 0x0000000000000001    /**< window is in fullscreen mode */
 public let SDL_WINDOW_OPENGL: Uint64              = 0x0000000000000002    /**< window usable with OpenGL context */
 public let SDL_WINDOW_OCCLUDED: Uint64            = 0x0000000000000004    /**< window is occluded */

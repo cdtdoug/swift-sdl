@@ -228,6 +228,11 @@ struct SwiftBindingGenerator: AsyncParsableCommand {
                 try swiftfd.writeAll("\n".utf8)
             }
 
+            try swiftfd.writeAll("""
+            public protocol WrappedOpaquePointer {
+                var pointer: OpaquePointer? { get }
+            }\n\n
+            """.utf8)
             try typedefs.filter {
                 $0.in(headerPath: headerPath)
             }.sorted(by: { ($0.name ?? "") < ($1.name ?? "") }).forEach {
@@ -236,7 +241,7 @@ struct SwiftBindingGenerator: AsyncParsableCommand {
                 }
 
                 try swiftfd.writeAll("""
-                public struct \(name) {
+                public struct \(name): WrappedOpaquePointer {
                     public var pointer: OpaquePointer?
                     public init(_ pointer: OpaquePointer?) {
                         self.pointer = pointer
