@@ -32,11 +32,25 @@ public enum SDL_Error: Error {
     case error(String)
 }
 
-public func checkNull<T: WrappedOpaquePointer>(_ wrapper: T) throws -> T {
+public func check<T: SwiftSDL.WrappedOpaquePointer>(_ wrapper: T) throws -> T {
     if wrapper.pointer == nil {
         throw SDL_Error.error(SDL_GetError())
     }
     return wrapper
+}
+
+public func check<T>(_ pointer: UnsafeMutablePointer<T>?) throws -> UnsafeMutablePointer<T> {
+    guard let pointer else {
+        throw SDL_Error.error(SDL_GetError())
+    }
+    return pointer
+}
+
+public func check<T>(_ pointer: UnsafePointer<T>?) throws -> UnsafePointer<T> {
+    guard let pointer else {
+        throw SDL_Error.error(SDL_GetError())
+    }
+    return pointer
 }
 
 public func check(_ result: CBool) throws {

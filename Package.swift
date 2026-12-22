@@ -174,7 +174,7 @@ let package = Package(
             ],
             plugins: [
                 .plugin(name: "SwiftBindingGenPlugin", settings: [
-                    .setting(name: "headerInclude", values: ["SDL3_image/SDL_image.h"]),
+                    .setting(name: "headerInclude", values: ["SwiftSDL.h", "SDL3_image/SDL_image.h"]),
                 ])
             ]
         ),

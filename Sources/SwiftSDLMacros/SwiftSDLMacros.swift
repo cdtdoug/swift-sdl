@@ -144,7 +144,9 @@ extension SDLAppMacro: PeerMacro {
             @_cdecl("SDL_AppQuit") public func SDL_AppQuit(
                 _ appState: UnsafeMutableRawPointer!,
             ) {
-                _ = Unmanaged<\(className)>.fromOpaque(appState).takeRetainedValue()
+                if let appState {
+                    _ = Unmanaged<\(className)>.fromOpaque(appState).takeRetainedValue()
+                }
             }
             """
         ]

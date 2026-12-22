@@ -130,6 +130,11 @@ struct SwiftBindingGenPlugin: BuildToolPlugin {
                     workDir.appending(path: "\(target.name).swift"),
                 ]
             ),
+            .targetInfo(
+                cSettings: [
+                    .headerSearchPath(".", usage: .public),
+                ]
+            ),
         ]
     }
 }
