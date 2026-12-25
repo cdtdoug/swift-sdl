@@ -134,7 +134,7 @@ struct SwiftBindingGenerator: AsyncParsableCommand {
                 } else if let primitive = primitiveMap[String(match.1)] {
                     return "inout \(primitive)"
                 } else {
-                    return "UnsafeMutablePointer<\(String(match.1))>"
+                    return "UnsafeMutablePointer<\(String(match.1))>!"
                 }
             } else if let match = type.wholeMatch(of: regexConstTypedefPointer) {
                 if typedefSet.contains(match.1) {
